@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use these Lean proofs, please cite the papers listed under references."
+title: "query-complexity-lean: Lean 4 proofs for three papers on quantum query complexity"
+type: software
+authors:
+  - family-names: Moenius
+    given-names: Marlon
+    affiliation: Stanford University
+license: Apache-2.0
+repository-code: "https://github.com/doubleMcyber/query-complexity-lean"
+date-released: 2026-12-20
+keywords:
+  - Lean 4
+  - Mathlib
+  - quantum query complexity
+  - formal verification
+references:
+  - type: article
+    title: "Optimal query complexity of partial search with a fixed number of blocks"
+    authors:
+      - family-names: Moenius
+        given-names: Marlon
+        affiliation: Stanford University
+    year: 2026
+    doi: 10.5281/zenodo.25436751
+  - type: article
+    title: "Symmetric promise problems in parallel quantum query complexity: an exact finite program, scaling limits, and zero-error promise counting"
+    authors:
+      - family-names: Moenius
+        given-names: Marlon
+        affiliation: Stanford University
+    year: 2026
+    doi: 10.5281/zenodo.25436724
+  - type: article
+    title: "Zero-error amplitude amplification with a black-box state preparation: leading constants in calls to A and A†"
+    authors:
+      - family-names: Moenius
+        given-names: Marlon
+        affiliation: Stanford University
+    year: 2026
+    doi: 10.5281/zenodo.25445453
