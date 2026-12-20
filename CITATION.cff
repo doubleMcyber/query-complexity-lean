@@ -22,7 +22,7 @@ references:
         given-names: Marlon
         affiliation: Stanford University
     year: 2026
-    doi: 10.5281/zenodo.25436751
+    doi: 10.5281/zenodo.25436454
   - type: article
     title: "Symmetric promise problems in parallel quantum query complexity: an exact finite program, scaling limits, and zero-error promise counting"
     authors:
@@ -30,7 +30,7 @@ references:
         given-names: Marlon
         affiliation: Stanford University
     year: 2026
-    doi: 10.5281/zenodo.25436724
+    doi: 10.5281/zenodo.25436460
   - type: article
     title: "Zero-error amplitude amplification with a black-box state preparation: leading constants in calls to A and A†"
     authors:

@@ -6,10 +6,10 @@ Only the results listed in the tables are formalised. Every other result in the 
 
 ## Papers
 
-| Paper | Title | Zenodo DOI | Code archive cited in the paper |
+| Paper | Title | Zenodo DOI (all versions) | Code archive cited in the paper |
 |---|---|---|---|
-| Paper 3 | Optimal query complexity of partial search with a fixed number of blocks | [10.5281/zenodo.25436751](https://doi.org/10.5281/zenodo.25436751) | [10.5281/zenodo.25436455](https://doi.org/10.5281/zenodo.25436455) |
-| Paper 4 | Symmetric promise problems in parallel quantum query complexity: an exact finite program, scaling limits, and zero-error promise counting | [10.5281/zenodo.25436724](https://doi.org/10.5281/zenodo.25436724) | [10.5281/zenodo.25436461](https://doi.org/10.5281/zenodo.25436461) |
+| Paper 3 | Optimal query complexity of partial search with a fixed number of blocks | [10.5281/zenodo.25436454](https://doi.org/10.5281/zenodo.25436454) | [10.5281/zenodo.25436455](https://doi.org/10.5281/zenodo.25436455) |
+| Paper 4 | Symmetric promise problems in parallel quantum query complexity: an exact finite program, scaling limits, and zero-error promise counting | [10.5281/zenodo.25436460](https://doi.org/10.5281/zenodo.25436460) | [10.5281/zenodo.25436461](https://doi.org/10.5281/zenodo.25436461) |
 | Paper 5 | Zero-error amplitude amplification with a black-box state preparation: leading constants in calls to A and A† | [10.5281/zenodo.25445453](https://doi.org/10.5281/zenodo.25445453) | the same record (directory `anc/`) |
 
 Labels such as `thm:ktwo` are the LaTeX labels in each paper's source, so they do not depend on the theorem numbering of a particular compiled version.
