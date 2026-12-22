@@ -22,10 +22,10 @@ Each paper label is counted once, by its full statement.
 
 | Paper | Labels formalised | PROVED | PARTIAL |
 |---|---|---|---|
-| Paper 3 | 24 | 20 | 4 |
+| Paper 3 | 24 | 22 | 2 |
 | Paper 4 | 13 | 10 | 3 |
 | Paper 5 | 10 | 8 | 2 |
-| Total | 47 | 38 | 9 |
+| Total | 47 | 40 | 7 |
 
 PROVED means that Lean proves the paper's statement, or a stronger one, inside the model conventions given below and in the row. Where the paper states a result for all algorithms and Lean states it for a program or a Gram model, the row is PROVED only if the reduction from algorithms to that model is also PROVED here. PARTIAL means that some clause is missing, that Lean takes part of the argument as a hypothesis, or that the reduction from algorithms is not formalised; the last column of each table says which.
 
@@ -38,7 +38,8 @@ git clone https://github.com/doubleMcyber/query-complexity-lean.git
 cd query-complexity-lean
 lake exe cache get      # downloads the prebuilt Mathlib
 lake build              # builds every module
-lake env lean scripts/Axioms.lean   # axiom report for every declaration in the tables below
+lake env lean scripts/Axioms.lean          # axiom report for the declarations in the tables below
+lake env lean scripts/OneStepAxioms.lean   # axiom report for the declarations of the two OneStep modules
 ```
 
 The kernel can replay each module with `leanchecker`, which ships with the toolchain. Run it on one module at a time:
@@ -59,6 +60,8 @@ The package sets `autoImplicit = false` and `maxSynthPendingDepth = 1`, the two 
 | `QueryComplexityLean.Paper3.ZeroError` | 3 | Zero-error continuum lower bound and the finite-round lemmas (namespace `Paper3`) |
 | `QueryComplexityLean.Paper3.Checks` | 3 | Block readout, one-mark corollary, finite-N bounds, second-order coefficient, K = 3 and 4, Las Vegas results (namespaces `Readout`, `OneMark`, `Paper3.*`) |
 | `QueryComplexityLean.Paper3.Relaxed` | 3 | Closed form of the bounded-error constant (namespace `Paper3.Relaxed`) |
+| `QueryComplexityLean.Paper3.OneStep` | 3 | Proof of the single-query reduction `OneStep` at the canonical parameters; unconditional Las Vegas budget equivalence and program (namespaces `Paper3.FrameAlg`, `Paper3.LV`) |
+| `QueryComplexityLean.Paper3.OneStepPhysical` | 3 | Bridge from bit-query Las Vegas algorithms (`BitLasVegas`) to the Gram budgets; E* for every K ≥ 2 and the exact two-block cost (namespace `Paper3.LV.Bridge`) |
 | `QueryComplexityLean.Paper4.Counting`, `Branching`, `Endpoints`, `Certificates`, `Simulation`, `Mass` | 4 | Zero-error promise counting: commutant, branching, exact finish, dual certificates, transfer bound (namespace `PC`) |
 | `QueryComplexityLean.Paper4.Limit`, `Grades`, `Slice`, `Representation`, `Coordinates`, `Ladders`, `Star` | 4 | Finite round, polar sign, ladder blocks, Gram data, velocity set, partial search and Find-Any special cases (namespace `Paper`) |
 | `QueryComplexityLean.Paper5.KnownA` | 5 | One call, known-a lower bound, the weak-measurement loop, two hidden labels (namespace `Paper5.KnownA`) |
@@ -69,6 +72,8 @@ The package sets `autoImplicit = false` and `maxSynthPendingDepth = 1`, the two 
 ### Changes from the files compiled during the papers' preparation
 
 Statements and proofs are unchanged. The following changes were made so that all files build together.
+
+* Two modules were added after the release, in December 2026: `Paper3.OneStep` and `Paper3.OneStepPhysical`. They prove the hypothesis `OneStep` that `Paper3.LV.budget_iff`, `Paper3.LV.lvprogram_full` and `Paper3.LV.lvktwo_full` assume, and connect the bit-query Las Vegas model to the reduced program. No existing declaration changed.
 
 * Files were renamed into the module tree above, and `import` lines were changed to the new module names.
 * Two files were byte-identical copies of other files (a second copy of `ZeroError` and a second copy of `Analytic`); only one copy of each is included.
@@ -88,7 +93,7 @@ Source files: `sections/model.tex`, `ktwo.tex`, `lasvegas.tex`, `zeroerror.tex`,
 * In the analytic bounds K is a real number at least 2, which includes every integer K. `Path` requires Lipschitz estimates only for p and q; p + q + r = 1 determines r. The reduction from a quantum algorithm to the velocity set of `lem:velocity` lies outside the zero-error continuum results.
 * In `Paper3.*`, V_K denotes `Coeff.V K = tau K (Cstar K)`, the minimum of τ_K from `prop:closedform`. Its equality with Korepin's V_K = π/4 + (α_K − η_K)/√K is `prop:grk`, which is not formalised; the rows for `prop:Veps`, `thm:lbN`, `prop:aK` and `thm:k34` hold with this V_K.
 * In `thm:lbN` and `thm:k34`, `Exact` uses the full three-dimensional PSD constraint and the terminal inequality p₁ ≥ (k−1)p₀. Applying this to algorithms uses `prop:reduction`(a), which is proved in `PartialSearch`. The two modules have separate definitions and no Lean theorem composes them; that `Exact` matches the level program of `PartialSearch` was checked by reading.
-* The full input Gram matrices in `Checks` are real and divided by the input count. The identification of the adaptive quantum model with PSD decompositions and one-mark oracle sectors (G1 and G2 in the paper), the real-part reduction and the translation between Hilbert-space instruments and Gram histories are outside these files.
+* The full input Gram matrices in `Checks` are real and divided by the input count. The identification of the adaptive quantum model with PSD decompositions and one-mark oracle sectors (G1 and G2 in the paper), the real-part reduction and the translation between Hilbert-space instruments and Gram histories are outside these files, except for the Las Vegas results: for those, `Paper3.OneStepPhysical` proves the translation from bit-query Las Vegas algorithms (`BitLasVegas`) to Gram budgets and back.
 
 ### Results
 
@@ -99,7 +104,7 @@ Source files: `sections/model.tex`, `ktwo.tex`, `lasvegas.tex`, `zeroerror.tex`,
 | `lem:expansion` | One-round expansion of the level masses with a uniform error bound | `PartialSearch.expansion` | PROVED | Error constant 12(1+s)². Holds for real K ≥ 2 and N ≥ K² without a divisibility hypothesis. |
 | `lem:velocity` | The velocity set is the stated box image, compact, convex and Hausdorff-continuous | `PartialSearch.velocityBox`, `PartialSearch.velocitySet` | PROVED | Continuity on the whole nonnegative orthant, hence on the simplex. Any fixed real speed; zero widths included. |
 | `thm:ktwo` | Exact depth for two blocks: angle formulas, exact objective, least depth and the bounds with V₂ = π/(4√2) and 1.12 | `PartialSearch.Paper.thmKTwo`, `PartialSearch.Two.ktwo`, `PartialSearch.Paper.fourItems` | PROVED | Every natural n ≥ 2. Exact objective for 2Tβ < π, including T = 0. The least depth is an `IsLeast` statement. `fourItems` specializes to depth one at N = 4. |
-| `prop:lvdual` | Las Vegas weak duality: a certificate satisfying R1 to R3 bounds the optimal worst-input expected bit-query cost from below | `PartialSearch.Paper.propLVDual`, `PartialSearch.Quantum.expectedBound`, `PartialSearch.lvBound` | PROVED | Does not assume `prop:lvprogram`. Non-emptiness of the infimum (E* ≤ T*) is not formalised; any exact run, halted after its last query, gives a `BitLasVegas` run with c = T. |
+| `prop:lvdual` | Las Vegas weak duality: a certificate satisfying R1 to R3 bounds the optimal worst-input expected bit-query cost from below | `PartialSearch.Paper.propLVDual`, `PartialSearch.Quantum.expectedBound`, `PartialSearch.lvBound` | PROVED | Does not assume `prop:lvprogram`. Non-emptiness of the infimum (E* ≤ T*) is not formalised for K ≥ 3 (for K = 2, `Paper3.LV.Bridge.lvktwo_bit_answer` shows that E* is attained and finite); any exact run, halted after its last query, gives a `BitLasVegas` run with c = T. |
 | `lem:sqrtlip` | If f ≥ 0 is Lipschitz and \|f′\| ≤ M√f almost everywhere, then √f is Lipschitz with constant M/2 | `Paper3.sqrtlip` | PROVED | Any order-connected subset of ℝ. M ≥ 0 is an explicit hypothesis, which the paper needs. |
 | `lem:ampl` | Lipschitz and almost-everywhere differentiability of the amplitude coordinates, with the joint bound 4√p₂ | `Paper3.ampl`, `Paper3.Path.ofVelocity` | PROVED | On any closed time interval, any s > 0, constant 4 for each coordinate. The velocity hypothesis is projected onto its two coordinates; `Path.ofVelocity` derives it from the paper's set. |
 | `lem:box` | Gradient box: C¹ extension at every feasible point, both partial derivatives and the absolute bound | `Paper3.box`, `Paper3.Gformula`, `Paper3.dWy` | PROVED | The derivative theorem needs only c ≤ u. `Gformula` identifies the extension with the two paper integrals on the feasible domain. |
@@ -115,8 +120,8 @@ Source files: `sections/model.tex`, `ktwo.tex`, `lasvegas.tex`, `zeroerror.tex`,
 | `thm:lbN` | Lower bound at every N for successful schedules | `Paper3.Finite.lbN`, `Paper3.Finite.lbN_all` | PROVED | Every successful reduced schedule for real N > k ≥ 2. For integers with k dividing N, the minimum-depth version also proves existence. V_K is min τ_K. |
 | `prop:aK` | Second-order coefficient: the admissible costs have a minimum U ≤ V√N + A/√N and the stated expansion at the continuum switch | `Paper3.Coeff.aK`, `Paper3.Coeff.frame_link`, `Paper3.Coeff.minimum`, `Paper3.Coeff.aK_upper`, `Paper3.Coeff.aK_exact`, `Paper3.Coeff.aK_aligned` | PROVED | The coefficient is proved by `aK_aligned` for J evaluated at the real switch parameter 2tθ − θ = arccos c_K (t real), with remainder ≤ M/N^{3/2}. `aK_exact` restates it for integer m, which for K > 2 requires an exact coincidence that may not occur at any N; for K = 2 the clause is m₁ = 0 and is not vacuous. The decimal examples are omitted. V_K is min τ_K. |
 | `thm:k34` | K = 3 and K = 4 at every N: rounded lower and upper bounds on the exact depth | `Paper3.Finite.k34`, `Paper3.Finite.k34_conditional`, `Paper3.Finite.Geometry.hit`, `Paper3.Finite.upper_data` | PARTIAL | The rounded lower bounds hold unconditionally. The upper bounds, including the improved threshold at 100000, are proved given the numerical witness data as hypotheses (an integer global depth with a valid two-phase switch, or the one-partial-round data). The interval certificates are checked by the Python replays in the code archive, not in Lean. V_K is min τ_K. |
-| `prop:lvprogram` | Las Vegas program: worst-input expected costs equal the costs of the Las Vegas mass program | `Paper3.LV.lvprogram`, `Paper3.LV.program_add`, `Paper3.LV.vanishes`, `Paper3.LV.budget_iff`, `Paper3.LV.lvprogram_full` | PARTIAL | Proved unconditionally for invariant Gram halt splits with level-basis queries, with additivity and vanishing survival. For arbitrary Gram inputs, the equivalence of budgets and the equality of infima assume the hypothesis `OneStep`: every full oracle split projects to a feasible level round, and each level round can be realized between the canonical invariant input Gram matrices. |
-| `thm:lvktwo` | Exact Las Vegas cost for two blocks: formula, fractional bounds, O(1/N) error and the limit π/(4√2) | `Paper3.LV.lvktwo`, `Paper3.LV.C0_range`, `Paper3.LV.lv_fraction`, `Paper3.LV.lvktwo_N`, `Paper3.LV.lv_asymptotics`, `Paper3.LV.lvktwo_full` | PARTIAL | The formula, both fractional bounds, the error ≤ 32/N for large N and the limit are proved for the reduced Las Vegas program for every real N ≥ 4. The statement about E*(N,2) (`lvktwo_full`) assumes `OneStep`. |
+| `prop:lvprogram` | Las Vegas program: worst-input expected costs equal the costs of the Las Vegas mass program | `Paper3.LV.lvprogram`, `Paper3.LV.program_add`, `Paper3.LV.vanishes`, `Paper3.LV.budget_iff`, `Paper3.LV.lvprogram_full`, `Paper3.LV.oneStep_canonical`, `Paper3.LV.budget_iff_canonical`, `Paper3.LV.Bridge.bit_budget`, `Paper3.LV.Bridge.budget_bit`, `Paper3.LV.Bridge.algCosts_eq`, `Paper3.LV.Bridge.lvprogram_bit` | PROVED | Every K ≥ 2 and n ≥ 2 with N = Kn. `oneStep_canonical` proves the hypothesis `OneStep` (every full oracle split projects to a feasible level round, and each level round can be realized between the canonical invariant input Gram matrices) at the paper's parameters ε = N^(−1/2) and r = `Paper3.Finite.dir`. `algCosts_eq` shows that the costs of bit-query Las Vegas algorithms are exactly the Gram budgets, and `lvprogram_bit` states E* = `bitExpectedOpt` as the infimum of the program in the extended reals. |
+| `thm:lvktwo` | Exact Las Vegas cost for two blocks: formula, fractional bounds, O(1/N) error and the limit π/(4√2) | `Paper3.LV.lvktwo`, `Paper3.LV.C0_range`, `Paper3.LV.lv_fraction`, `Paper3.LV.lvktwo_N`, `Paper3.LV.lv_asymptotics`, `Paper3.LV.lvktwo_full`, `Paper3.LV.lvktwo_full_unconditional`, `Paper3.LV.Bridge.lvktwo_bit`, `Paper3.LV.Bridge.lvktwo_bit_answer`, `Paper3.LV.Bridge.lvktwo_bit_fraction`, `Paper3.LV.Bridge.lvktwo_bit_asymptotics` | PROVED | The formula, both fractional bounds, the error ≤ 32/N for large N and the limit are proved for the reduced Las Vegas program for every real N ≥ 4. For the bit-query optimum E*(2n,2), `lvktwo_bit_answer` proves that it is attained and equals `answer (2n)`, `lvktwo_bit_fraction` gives the fractional and C₀ clauses, and `lvktwo_bit_asymptotics` the error and limit clauses along N = 2n, which is the paper's domain for K = 2. |
 | `thm:lvclosed` | Closed-form Las Vegas lower bound in the continuum model | `Paper3.Continuum.lvclosed`, `Paper3.Continuum.lvclosed_inf`, `Paper3.Continuum.expansion` | PROVED | Every finite-cost trajectory with Lipschitz Y and monotone G (G may jump), real k ≥ 2. The infimum is in the extended reals. Remainder ≤ 4(1/√k)³ for k ≥ 4. A finite-cost trajectory exists (checked in Lean in a separate review; that check is not part of this repository), so the bound is not vacuous. |
 
 ## Paper 4: symmetric promise problems

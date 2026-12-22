@@ -18,3 +18,5 @@ import QueryComplexityLean.Paper4.Star
 import QueryComplexityLean.Paper5.KnownA
 import QueryComplexityLean.Paper5.Analytic
 import QueryComplexityLean.Paper5.Tree
+import QueryComplexityLean.Paper3.OneStep
+import QueryComplexityLean.Paper3.OneStepPhysical
