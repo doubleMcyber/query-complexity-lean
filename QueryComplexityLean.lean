@@ -33,3 +33,8 @@ import QueryComplexityLean.Paper4.PartialLimit
 import QueryComplexityLean.Paper4.PartialDepth
 import QueryComplexityLean.Paper4.RowGaps
 import QueryComplexityLean.Paper4.PartialLV
+import QueryComplexityLean.Paper4.OneTwoUpper
+import QueryComplexityLean.Paper4.OneTwoAsymp
+import QueryComplexityLean.Paper4.OneTwoJrel
+import QueryComplexityLean.Paper4.OneTwoClosed
+import QueryComplexityLean.Paper4.PartialTwo
