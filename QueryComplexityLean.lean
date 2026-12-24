@@ -20,3 +20,9 @@ import QueryComplexityLean.Paper5.Analytic
 import QueryComplexityLean.Paper5.Tree
 import QueryComplexityLean.Paper3.OneStep
 import QueryComplexityLean.Paper3.OneStepPhysical
+import QueryComplexityLean.Paper3.OneMarkBridge
+import QueryComplexityLean.Paper4.TransferRealize
+import QueryComplexityLean.Paper4.PCModel
+import QueryComplexityLean.Paper4.PCTwirl
+import QueryComplexityLean.Paper4.PCCopy
+import QueryComplexityLean.Paper4.PCRealize
