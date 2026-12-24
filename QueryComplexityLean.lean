@@ -26,3 +26,10 @@ import QueryComplexityLean.Paper4.PCModel
 import QueryComplexityLean.Paper4.PCTwirl
 import QueryComplexityLean.Paper4.PCCopy
 import QueryComplexityLean.Paper4.PCRealize
+import QueryComplexityLean.Paper4.TheoremB
+import QueryComplexityLean.Paper4.OneTwoBridge
+import QueryComplexityLean.Paper4.OneTwoRelaxed
+import QueryComplexityLean.Paper4.PartialLimit
+import QueryComplexityLean.Paper4.PartialDepth
+import QueryComplexityLean.Paper4.RowGaps
+import QueryComplexityLean.Paper4.PartialLV
