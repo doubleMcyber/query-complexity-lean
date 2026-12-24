@@ -199,3 +199,15 @@ import QueryComplexityLean
 #print axioms Paper.Partial.Two.cost_two
 #print axioms Paper.Partial.Two.jinf_two_le
 #print axioms Paper.Partial.Two.lvgap_two_iff_ge
+#print axioms Paper.Partial.Two.speed_ineq'
+#print axioms Paper.Partial.Two.speed_ineq
+#print axioms Paper.Partial.Two.arcsin_lip
+#print axioms Paper.Partial.Two.fg_eq
+#print axioms Paper.Partial.Two.fsum_le_one
+#print axioms Paper.Partial.Two.flive_le
+#print axioms Paper.Partial.Two.fgap_le
+#print axioms Paper.Partial.Two.fsmall
+#print axioms Paper.Partial.Two.flow_lower
+#print axioms Paper.Partial.Two.jinf_two_ge
+#print axioms Paper.Partial.Two.jinf_two
+#print axioms Paper.Partial.Two.lvgap_two

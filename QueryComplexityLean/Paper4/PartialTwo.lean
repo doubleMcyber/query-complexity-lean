@@ -14,8 +14,12 @@ gives its asymptotics (`Paper3.LV.lv_asymptotics`). With the algorithm-level ide
   continuum program alone.
 * `jinf_two_le`: `Jinf 2 ≤ π/(4√2)`, by the continuum flow of the exact run: rotation at full
   speed for time `π/(4√2)` (`Yf`), then one halt of all mass (`Gf`, in the ratio `G₁ = G₀`).
-* `lvgap_two_iff_ge`: `PartialLVGap 2 ↔ π/(4√2) ≤ Jinf 2`; only the continuum lower bound is
-  missing for `K = 2`.
+* `lvgap_two_iff_ge`: `PartialLVGap 2 ↔ π/(4√2) ≤ Jinf 2`.
+* `flow_lower`: every continuum flow with `s = 1` has cost at least `π/(4√2)`. With `s = 1` the
+  halts keep `G₁ = G₀`, so the gap `g = Y₀ - Y₁` equals `p₀ - p₁`; the velocity bounds give
+  `|g'|² ≤ 8 (L² - g²)` with `L ≤ 1` the live mass, so `arcsin(c g)/(2√2)` falls at rate at
+  most `L` for every `c < 1`.
+* `jinf_two`: `Jinf 2 = π/(4√2)`, and `lvgap_two`: the gap `PartialLVGap 2` holds.
 -/
 
 noncomputable section
@@ -326,5 +330,287 @@ theorem lvgap_two_iff_ge :
     rw [h]
   · intro h
     exact le_antisymm jinf_two_le h
+
+
+/-! ## The continuum lower bound for `s = 1` -/
+
+section lower
+open MeasureTheory Set Paper3 Paper3.Continuum
+
+/-- The pointwise speed bound of the potential `arcsin(c (p₀ - p₁))`, in square-root coordinates. -/
+lemma speed_ineq' {a b r x y c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hr : 0 ≤ r)
+    (hx : |x| ≤ a * r) (hy : |y| ≤ b * r) (hL : a ^ 2 + b ^ 2 + r ^ 2 ≤ 1)
+    (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
+    c * (4 * x - 4 * y) ≤
+      2 * √2 * (a ^ 2 + b ^ 2 + r ^ 2) * √(1 - c ^ 2 * (a ^ 2 - b ^ 2) ^ 2) := by
+  set L := a ^ 2 + b ^ 2 + r ^ 2 with hLdef
+  set g := a ^ 2 - b ^ 2 with hgdef
+  set M := r * (a + b) with hMdef
+  have hM0 : 0 ≤ M := by positivity
+  have hL0 : 0 ≤ L := by positivity
+  have hS : c * (4 * x - 4 * y) ≤ 4 * c * M := by
+    have h1 : x - y ≤ M := by
+      have := le_abs_self x
+      have := neg_abs_le y
+      rw [hMdef]
+      nlinarith
+    nlinarith
+  have hgL : g ^ 2 ≤ L ^ 2 := by
+    rw [hgdef, hLdef]
+    nlinarith [sq_nonneg a, sq_nonneg b, sq_nonneg r, mul_nonneg (sq_nonneg a) (sq_nonneg b),
+      mul_nonneg (sq_nonneg r) (add_nonneg (sq_nonneg a) (sq_nonneg b))]
+  have hL1 : L ^ 2 ≤ 1 := by nlinarith
+  have hc2 : c ^ 2 ≤ 1 := by nlinarith
+  have hQ0 : 0 ≤ 1 - c ^ 2 * g ^ 2 := by nlinarith [sq_nonneg c, sq_nonneg g]
+  have e1 : L ^ 2 - g ^ 2 - 2 * M ^ 2 = (2 * a * b - r ^ 2) ^ 2 := by
+    rw [hLdef, hgdef, hMdef]
+    ring
+  have hM : 2 * M ^ 2 ≤ L ^ 2 - g ^ 2 := by nlinarith [sq_nonneg (2 * a * b - r ^ 2)]
+  have hQ : c ^ 2 * (L ^ 2 - g ^ 2) ≤ L ^ 2 * (1 - c ^ 2 * g ^ 2) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hc2) (sq_nonneg L),
+      mul_nonneg (sq_nonneg (c * g)) (sub_nonneg.mpr hL1)]
+  have h2 : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have hR : (2 * √2 * L * √(1 - c ^ 2 * g ^ 2)) ^ 2 = 8 * L ^ 2 * (1 - c ^ 2 * g ^ 2) := by
+    rw [show (2 * √2 * L * √(1 - c ^ 2 * g ^ 2)) ^ 2 =
+      4 * √2 ^ 2 * L ^ 2 * √(1 - c ^ 2 * g ^ 2) ^ 2 by ring, h2, sq_sqrt hQ0]
+    ring
+  have h8 : (4 * c * M) ^ 2 ≤ (2 * √2 * L * √(1 - c ^ 2 * g ^ 2)) ^ 2 := by
+    rw [hR]
+    nlinarith [mul_le_mul_of_nonneg_left hM (sq_nonneg c)]
+  calc c * (4 * x - 4 * y) ≤ 4 * c * M := hS
+    _ = √((4 * c * M) ^ 2) := (sqrt_sq (by positivity)).symm
+    _ ≤ √((2 * √2 * L * √(1 - c ^ 2 * g ^ 2)) ^ 2) := sqrt_le_sqrt h8
+    _ = 2 * √2 * L * √(1 - c ^ 2 * g ^ 2) := sqrt_sq (by positivity)
+
+lemma speed_ineq {p0 p1 p2 x y c : ℝ} (h0 : 0 ≤ p0) (h1 : 0 ≤ p1) (h2 : 0 ≤ p2)
+    (hx : |x| ≤ √(p0 * p2)) (hy : |y| ≤ √(p1 * p2)) (hL : p0 + p1 + p2 ≤ 1)
+    (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
+    c * (4 * x - 4 * y) ≤ 2 * √2 * (p0 + p1 + p2) * √(1 - c ^ 2 * (p0 - p1) ^ 2) := by
+  rw [sqrt_mul h0] at hx
+  rw [sqrt_mul h1] at hy
+  have := speed_ineq' (sqrt_nonneg p0) (sqrt_nonneg p1) (sqrt_nonneg p2) hx hy
+    (by rw [sq_sqrt h0, sq_sqrt h1, sq_sqrt h2]; exact hL) hc0 hc1
+  rwa [sq_sqrt h0, sq_sqrt h1, sq_sqrt h2] at this
+
+/-- `arcsin` is Lipschitz on `[-c, c]` for `c < 1`. -/
+lemma arcsin_lip {c u v : ℝ} (hc : c < 1) (hu : |u| ≤ c) (hv : |v| ≤ c) :
+    |arcsin u - arcsin v| ≤ 1 / √(1 - c ^ 2) * |u - v| := by
+  have hc0 : 0 ≤ c := (abs_nonneg u).trans hu
+  have hpos : 0 < 1 - c ^ 2 := by nlinarith
+  have hd : ∀ w ∈ Icc (-c) c, HasDerivWithinAt arcsin (1 / √(1 - w ^ 2)) (Icc (-c) c) w := by
+    intro w hw
+    exact (hasDerivAt_arcsin (by linarith [hw.1]) (by linarith [hw.2])).hasDerivWithinAt
+  have hb : ∀ w ∈ Icc (-c) c, ‖1 / √(1 - w ^ 2)‖ ≤ 1 / √(1 - c ^ 2) := by
+    intro w hw
+    have hw2 : w ^ 2 ≤ c ^ 2 := by nlinarith [hw.1, hw.2]
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    apply one_div_le_one_div_of_le (sqrt_pos.mpr hpos)
+    exact sqrt_le_sqrt (by linarith)
+  have hmem : ∀ w, |w| ≤ c → w ∈ Icc (-c) c := fun w hw => ⟨by linarith [neg_abs_le w],
+    by linarith [le_abs_self w]⟩
+  have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hb (convex_Icc (-c) c)
+    (hmem v hv) (hmem u hu)
+  simpa only [Real.norm_eq_abs] using this
+
+variable {p Y G : ℝ → Mass}
+
+lemma fg_eq (h : Flow 1 p Y G) {t : ℝ} (ht : 0 ≤ t) :
+    coord Y 0 t - coord Y 1 t = p t 0 - p t 1 := by
+  have hG := (h.halts ht).2
+  simp only [one_pow, one_mul] at hG
+  simp only [coord]
+  rw [h.split t ht 0, h.split t ht 1, hG]
+  ring
+
+lemma fsum_le_one (h : Flow 1 p Y G) {t : ℝ} (ht : 0 ≤ t) :
+    coord Y 0 t + coord Y 1 t + coord Y 2 t ≤ 1 := by
+  set S : ℝ → ℝ := fun s => coord Y 0 s + coord Y 1 s + coord Y 2 s with hS
+  have hac : AbsolutelyContinuousOnInterval (fun s => -S s) 0 t :=
+    (((h.ac 0 le_rfl ht).add (h.ac 1 le_rfl ht)).add (h.ac 2 le_rfl ht)).neg
+  have hd : ∀ᵐ s : ℝ, s ∈ Icc 0 t → -deriv (fun s => -S s) s ≤ 0 := by
+    filter_upwards [h.ae le_rfl ht, h.velocity] with s hd hv hs
+    obtain ⟨x, y, _, _, du, dv, dw⟩ := hv hs.1
+    have h3 := ((hd hs 0).hasDerivAt.add (hd hs 1).hasDerivAt).add (hd hs 2).hasDerivAt
+    rw [du, dv, dw] at h3
+    have hS' : HasDerivAt S 0 s := by
+      convert h3 using 1
+      ring
+    have hn : HasDerivAt (fun s => -S s) (-0) s := hS'.neg
+    rw [hn.deriv]
+    simp
+  have i2 := integrate ht hac intervalIntegrable_const hd
+  simp only [intervalIntegral.integral_const, smul_zero] at i2
+  have h0 : S 0 = 1 := by
+    simp only [hS, coord, h.initial]
+    norm_num
+  have : S t ≤ 1 := by linarith
+  exact this
+
+lemma flive_le (h : Flow 1 p Y G) {t : ℝ} (ht : 0 ≤ t) : Paper3.Continuum.total p t ≤ 1 := by
+  have h1 := fsum_le_one h ht
+  have hG := (h.halts ht).1
+  simp only [coord] at h1
+  rw [Paper3.Continuum.total]
+  rw [h.split t ht 0, h.split t ht 1, h.split t ht 2] at h1
+  linarith [hG 0, hG 1, hG 2]
+
+lemma fgap_le (h : Flow 1 p Y G) {t : ℝ} (ht : 0 ≤ t) :
+    |coord Y 0 t - coord Y 1 t| ≤ Paper3.Continuum.total p t := by
+  rw [fg_eq h ht, Paper3.Continuum.total, abs_le]
+  have := h.positive t ht
+  constructor <;> linarith [this 0, this 1, this 2]
+
+/-- Some time with live mass below `ε`. -/
+lemma fsmall (h : Flow 1 p Y G) (hfi : IntegrableOn (Paper3.Continuum.total p) (Ici 0)) {ε : ℝ}
+    (hε : 0 < ε) : ∃ b, 0 ≤ b ∧ Paper3.Continuum.total p b ≤ ε := by
+  by_contra hne
+  push_neg at hne
+  set J := ∫ t in Ici 0, Paper3.Continuum.total p t
+  set n : ℝ := |J| / ε + 1
+  have hn : 0 ≤ n := by positivity
+  have h1 : ∫ t in (0:ℝ)..n, ε ≤ ∫ t in (0:ℝ)..n, Paper3.Continuum.total p t :=
+    intervalIntegral.integral_mono_on hn intervalIntegrable_const (Continuum.Flow.int hfi le_rfl hn)
+      fun t ht => (hne t ht.1).le
+  have h2 := h.bound hfi le_rfl hn
+  rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero] at h1
+  have h3 : n * ε = |J| + ε := by
+    rw [show n = |J| / ε + 1 from rfl, add_mul, div_mul_cancel₀ _ hε.ne', one_mul]
+  have := le_abs_self J
+  linarith
+
+/-- Every continuum flow with `s = 1` costs at least `π/(4√2)`. -/
+theorem flow_lower (h : Flow 1 p Y G) (hfi : IntegrableOn (Paper3.Continuum.total p) (Ici 0)) :
+    π / (4 * √2) ≤ ∫ t in Ici 0, Paper3.Continuum.total p t := by
+  set J := ∫ t in Ici 0, Paper3.Continuum.total p t
+  have hs2 : 0 < 2 * √2 := by positivity
+  -- the bound for each `ε ∈ (0,1)`
+  have key : ∀ ε : ℝ, 0 < ε → ε < 1 → (arcsin (1 - ε) - arcsin ε) / (2 * √2) ≤ J := by
+    intro ε hε0 hε1
+    set c := 1 - ε with hcdef
+    have hc0 : 0 ≤ c := by linarith
+    have hc1 : c < 1 := by linarith
+    obtain ⟨b, hb0, hbε⟩ := fsmall h hfi hε0
+    obtain ⟨LY, hLY, hl⟩ := h.lip
+    set F : ℝ → ℝ := fun t => arcsin (c * (coord Y 0 t - coord Y 1 t)) / (2 * √2) with hF
+    have hgc : ∀ t, 0 ≤ t → |c * (coord Y 0 t - coord Y 1 t)| ≤ c := by
+      intro t ht
+      rw [abs_mul, abs_of_nonneg hc0]
+      have := (fgap_le h ht).trans (flive_le h ht)
+      nlinarith [abs_nonneg (coord Y 0 t - coord Y 1 t)]
+    -- `F` is Lipschitz, hence absolutely continuous
+    have hK : 0 ≤ 1 / √(1 - c ^ 2) := by positivity
+    have hFl : Lip (Ici 0) F (1 / √(1 - c ^ 2) * (2 * LY)) := by
+      intro u hu v hv
+      have hA := arcsin_lip hc1 (hgc u hu) (hgc v hv)
+      have hu0 := hl 0 u hu v hv
+      have hu1 := hl 1 u hu v hv
+      have hgd : |c * (coord Y 0 u - coord Y 1 u) - c * (coord Y 0 v - coord Y 1 v)| ≤
+          2 * LY * |u - v| := by
+        rw [← mul_sub, abs_mul, abs_of_nonneg hc0]
+        have : |coord Y 0 u - coord Y 1 u - (coord Y 0 v - coord Y 1 v)| ≤
+            |coord Y 0 u - coord Y 0 v| + |coord Y 1 u - coord Y 1 v| := by
+          rw [show coord Y 0 u - coord Y 1 u - (coord Y 0 v - coord Y 1 v) =
+            (coord Y 0 u - coord Y 0 v) - (coord Y 1 u - coord Y 1 v) by ring]
+          exact abs_sub _ _
+        have hc1' : c ≤ 1 := hc1.le
+        nlinarith [abs_nonneg (coord Y 0 u - coord Y 1 u - (coord Y 0 v - coord Y 1 v)),
+          abs_nonneg (u - v)]
+      have hs1 : (1:ℝ) ≤ 2 * √2 := by
+        have : (1:ℝ) ≤ √2 := by rw [show (1:ℝ) = √1 by simp]; exact sqrt_le_sqrt (by norm_num)
+        linarith
+      simp only [hF]
+      rw [← sub_div, abs_div, abs_of_pos hs2, div_le_iff₀ hs2]
+      calc |arcsin (c * (coord Y 0 u - coord Y 1 u)) - arcsin (c * (coord Y 0 v - coord Y 1 v))|
+          ≤ 1 / √(1 - c ^ 2) * (2 * LY * |u - v|) := hA.trans (mul_le_mul_of_nonneg_left hgd hK)
+        _ = 1 / √(1 - c ^ 2) * (2 * LY) * |u - v| * 1 := by ring
+        _ ≤ 1 / √(1 - c ^ 2) * (2 * LY) * |u - v| * (2 * √2) := by
+          apply mul_le_mul_of_nonneg_left hs1
+          positivity
+    have hFac : AbsolutelyContinuousOnInterval F 0 b := by
+      apply hFl.ac (by positivity)
+      rw [uIcc_of_le hb0]
+      exact fun t ht => ht.1
+    -- the speed bound
+    have hspeed : ∀ᵐ t : ℝ, t ∈ Icc 0 b → -deriv F t ≤ Paper3.Continuum.total p t := by
+      filter_upwards [h.ae le_rfl hb0, h.velocity] with t hd hv ht
+      obtain ⟨x, y, hx, hy, du, dv, _⟩ := hv ht.1
+      have hg := hgc t ht.1
+      have hne1 : c * (coord Y 0 t - coord Y 1 t) ≠ -1 := by
+        intro he; rw [he] at hg; norm_num at hg; linarith
+      have hne2 : c * (coord Y 0 t - coord Y 1 t) ≠ 1 := by
+        intro he; rw [he] at hg; norm_num at hg; linarith
+      have hgd : HasDerivAt (fun s => c * (coord Y 0 s - coord Y 1 s))
+          (c * (deriv (coord Y 0) t - deriv (coord Y 1) t)) t :=
+        ((hd ht 0).hasDerivAt.sub (hd ht 1).hasDerivAt).const_mul c
+      have hFd := ((hasDerivAt_arcsin hne1 hne2).comp t hgd).div_const (2 * √2)
+      have hFd' : deriv F t = 1 / √(1 - (c * (coord Y 0 t - coord Y 1 t)) ^ 2) *
+          (c * (deriv (coord Y 0) t - deriv (coord Y 1) t)) / (2 * √2) := hFd.deriv
+      rw [hFd', du, dv, fg_eq h ht.1]
+      have hp := h.positive t ht.1
+      have hsp := speed_ineq (c := c) (hp 0) (hp 1) (hp 2) hx (by simpa using hy)
+        (flive_le h ht.1) hc0 hc1.le
+      have hQ : 0 < 1 - (c * (p t 0 - p t 1)) ^ 2 := by
+        have hg' := hg
+        rw [fg_eq h ht.1] at hg'
+        have : (c * (p t 0 - p t 1)) ^ 2 ≤ c ^ 2 := by
+          rw [← sq_abs]
+          exact pow_le_pow_left₀ (abs_nonneg _) hg' 2
+        nlinarith
+      rw [mul_pow] at hQ
+      rw [mul_pow, Paper3.Continuum.total]
+      have hsq := sqrt_pos.mpr hQ
+      rw [show -(1 / √(1 - c ^ 2 * (p t 0 - p t 1) ^ 2) * (c * (-4 * x - -4 * 1 * y)) / (2 * √2)) =
+        c * (4 * x - 4 * y) / (2 * √2 * √(1 - c ^ 2 * (p t 0 - p t 1) ^ 2)) by
+          field_simp
+          ring]
+      rw [div_le_iff₀ (by positivity)]
+      nlinarith [hsp]
+    have hint := integrate hb0 hFac (Continuum.Flow.int hfi le_rfl hb0) hspeed
+    have hJ := h.bound hfi le_rfl hb0
+    have hF0 : F 0 = arcsin c / (2 * √2) := by
+      simp only [hF, coord, h.initial]
+      norm_num
+    have hFb : F b ≤ arcsin ε / (2 * √2) := by
+      simp only [hF]
+      apply div_le_div_of_nonneg_right _ hs2.le
+      apply monotone_arcsin
+      have h1 := fgap_le h hb0
+      calc c * (coord Y 0 b - coord Y 1 b) ≤ |c * (coord Y 0 b - coord Y 1 b)| := le_abs_self _
+        _ = c * |coord Y 0 b - coord Y 1 b| := by rw [abs_mul, abs_of_nonneg hc0]
+        _ ≤ 1 * Paper3.Continuum.total p b := mul_le_mul hc1.le h1 (abs_nonneg _) zero_le_one
+        _ ≤ ε := by linarith
+    rw [hF0] at hint
+    rw [sub_div]
+    linarith
+  -- let `ε → 0`
+  have hlim : Tendsto (fun ε : ℝ => (arcsin (1 - ε) - arcsin ε) / (2 * √2)) (𝓝[>] 0)
+      (𝓝 ((arcsin (1 - 0) - arcsin 0) / (2 * √2))) := by
+    apply Tendsto.mono_left _ nhdsWithin_le_nhds
+    apply Continuous.tendsto
+    fun_prop
+  rw [sub_zero, arcsin_one, arcsin_zero, sub_zero] at hlim
+  have hval : π / 2 / (2 * √2) = π / (4 * √2) := by
+    field_simp
+    ring
+  rw [hval] at hlim
+  apply le_of_tendsto hlim
+  filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (gt_mem_nhds one_pos)] with ε h0 h1
+  exact key ε h0 h1
+
+theorem jinf_two_ge : ((π / (4 * √2) : ℝ) : EReal) ≤ Jinf ((2:ℕ):ℝ) := by
+  apply le_sInf
+  rintro _ ⟨p, Y, G, h, hi, rfl⟩
+  rw [s_one] at h
+  exact EReal.coe_le_coe_iff.mpr (flow_lower h hi)
+
+end lower
+
+/-- The continuum two-block value: `Jinf 2 = π/(4√2)`. -/
+theorem jinf_two : Paper3.Continuum.Jinf ((2:ℕ):ℝ) = ((π / (4 * √2) : ℝ) : EReal) :=
+  le_antisymm jinf_two_le jinf_two_ge
+
+/-- The `E*` gap of `prop:partial` holds for `K = 2`. -/
+theorem lvgap_two : Paper.RowGaps.PartialLVGap 2 :=
+  lvgap_two_iff.mpr jinf_two
 
 end Paper.Partial.Two
