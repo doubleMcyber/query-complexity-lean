@@ -220,3 +220,8 @@ import QueryComplexityLean
 #print axioms Paper.Partial.Remaining.PartialRemaining
 #print axioms Paper.Partial.Remaining.proved_part
 #print axioms Paper.Partial.Remaining.lvgap_of_remaining
+#print axioms Paper.Partial.Remaining.bitEps_zero_iff
+#print axioms Paper.Partial.Remaining.tepsBit_zero
+#print axioms Paper.Partial.Remaining.vkeps_zero
+#print axioms Paper.Partial.Remaining.epsClause_zero
+#print axioms Paper.Partial.Remaining.epsClause_of_remaining
