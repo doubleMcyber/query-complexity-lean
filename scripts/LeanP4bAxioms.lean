@@ -211,3 +211,12 @@ import QueryComplexityLean
 #print axioms Paper.Partial.Two.jinf_two_ge
 #print axioms Paper.Partial.Two.jinf_two
 #print axioms Paper.Partial.Two.lvgap_two
+
+-- PartialRemaining
+#print axioms Paper.Partial.Remaining.BitEps
+#print axioms Paper.Partial.Remaining.TepsBit
+#print axioms Paper.Partial.Remaining.VKeps
+#print axioms Paper.Partial.Remaining.PartialEpsClause
+#print axioms Paper.Partial.Remaining.PartialRemaining
+#print axioms Paper.Partial.Remaining.proved_part
+#print axioms Paper.Partial.Remaining.lvgap_of_remaining

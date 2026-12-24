@@ -38,3 +38,4 @@ import QueryComplexityLean.Paper4.OneTwoAsymp
 import QueryComplexityLean.Paper4.OneTwoJrel
 import QueryComplexityLean.Paper4.OneTwoClosed
 import QueryComplexityLean.Paper4.PartialTwo
+import QueryComplexityLean.Paper4.PartialRemaining
