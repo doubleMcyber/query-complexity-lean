@@ -26,3 +26,10 @@ import QueryComplexityLean.Paper4.PCModel
 import QueryComplexityLean.Paper4.PCTwirl
 import QueryComplexityLean.Paper4.PCCopy
 import QueryComplexityLean.Paper4.PCRealize
+import QueryComplexityLean.Paper3.K34Check
+import QueryComplexityLean.Paper3.K34Value
+import QueryComplexityLean.Paper3.K34Assemble
+import QueryComplexityLean.Paper3.K34Small
+import QueryComplexityLean.Paper3.K34Tail
+import QueryComplexityLean.Paper3.K34Gap3
+import QueryComplexityLean.Paper3.K34Final
