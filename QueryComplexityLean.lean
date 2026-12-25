@@ -39,3 +39,10 @@ import QueryComplexityLean.Paper4.OneTwoJrel
 import QueryComplexityLean.Paper4.OneTwoClosed
 import QueryComplexityLean.Paper4.PartialTwo
 import QueryComplexityLean.Paper4.PartialRemaining
+import QueryComplexityLean.Paper3.K34Check
+import QueryComplexityLean.Paper3.K34Value
+import QueryComplexityLean.Paper3.K34Assemble
+import QueryComplexityLean.Paper3.K34Small
+import QueryComplexityLean.Paper3.K34Tail
+import QueryComplexityLean.Paper3.K34Gap3
+import QueryComplexityLean.Paper3.K34Final
